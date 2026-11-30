@@ -25,5 +25,6 @@ provider "aws-parallelcluster" {
   endpoint = module.pcluster.pcluster_api_stack_outputs.ParallelClusterApiInvokeUrl
   role_arn = module.pcluster.pcluster_api_stack_outputs.ParallelClusterApiUserRole
   // Lets the provider read endpoint and role from the stack when they are unknown, i.e. the stack has pending changes.
-  api_stack_name = module.pcluster.pcluster_api_stack_name
+  // Feature available in terraform-provider-aws-parallelcluster > 1.2.0.
+  api_stack_name = var.use_unreleased_features ? module.pcluster.pcluster_api_stack_name : null
 }

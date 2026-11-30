@@ -97,7 +97,10 @@ jobs:
           make install
         if:  ${{ inputs.provider_from_repo == true }}
       - name: Switch to local Provider
-        run: bash tools/use-local-provider.sh
+        run: |
+          bash tools/use-local-provider.sh
+          # The local provider may include features not released yet
+          echo "TF_VAR_use_unreleased_features=true" >> "${GITHUB_ENV}"
         if: ${{ inputs.provider_from_repo == true }}
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v6

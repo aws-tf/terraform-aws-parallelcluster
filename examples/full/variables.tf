@@ -54,3 +54,9 @@ variable "name_suffix" {
   description = "Suffix appended to the name of every cluster created by this example."
   default     = ""
 }
+
+variable "use_unreleased_features" {
+  type        = bool
+  description = "Whether to use features of the AWS ParallelCluster Terraform Provider that are not released yet."
+  default     = false
+}
