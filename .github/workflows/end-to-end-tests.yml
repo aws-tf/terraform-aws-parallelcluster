@@ -127,7 +127,12 @@ jobs:
         run: cd ${{ matrix.path }} && terraform init -backend-config="bucket=${{ secrets.ACTION_E2E_TESTS_BUCKET }}"
         timeout-minutes: 5
       - name: Terraform Test
-        run: cd ${{ matrix.path }} && terraform test
+        run: |
+          if [[ "${{ matrix.terraform }}" == "1.5.7" ]]; then
+            bash tools/test_legacy_1_5_7.sh ${{ matrix.path }}
+          else
+            cd ${{ matrix.path }} && terraform test
+          fi
         timeout-minutes: 60
       - name: Clean Up Leftover Resources
         if: always()

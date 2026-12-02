@@ -16,3 +16,6 @@ terraform.tfstate.*
 terraform.tfvars
 terraform.tfbackend
 errored.tfstate
+
+# Written and removed by tools/test_legacy_1_5_7.sh while it runs.
+/examples/*/legacy_test_backend_override.tf

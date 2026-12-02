@@ -70,6 +70,44 @@ terraform init
 terraform test
 ```
 
+### Testing with Terraform 1.5.7
+Terraform 1.5.7 is the oldest supported version, as the last open-source release, but its
+experimental `terraform test` ignores the `*.tftest.hcl` files and passes without running them.
+With Terraform 1.5.7, run instead `tools/test_legacy_1_5_7.sh`: it plans and applies an example
+with the variables set by its tests, then destroys it. The test passes if plan, apply and destroy succeed.
+The settings of each example are in `examples/<example>/tests/legacy_1_5_7.env`: keep them in step with
+the variables set by the `*.tftest.hcl` files of the example.
+
+From the root of the repository run:
+
+```bash
+export TFENV_TERRAFORM_VERSION=1.5.7  # if you use tfenv
+export AWS_PROFILE=<your-test-profile> AWS_REGION=us-east-1
+export E2E_NAME_SUFFIX="-local$(date +%s)"
+export TF_VAR_name_suffix="$E2E_NAME_SUFFIX"  # a separate export: in the same one, $E2E_NAME_SUFFIX would still be empty
+terraform version  # must print Terraform v1.5.7
+
+bash tools/test_legacy_1_5_7.sh examples/api
+```
+
+To test all the examples:
+
+```bash
+for example in api clusters full infra; do
+  bash tools/test_legacy_1_5_7.sh "examples/${example}" || echo "FAILED: ${example}"
+done
+bash tools/cleanup-e2e-leftovers.sh "$E2E_NAME_SUFFIX"  # removes the leftovers of a failed destroy
+```
+
+Notes:
+* The test deploys real resources in the AWS account, then destroys them.
+* `TF_VAR_name_suffix` makes the names of the created resources unique, so that they do not clash
+  with other runs, and lets `tools/cleanup-e2e-leftovers.sh` find the leftovers.
+* The state is local and temporary: no backend bucket is needed.
+* The `clusters` example requires an existing ParallelCluster API stack named `ParallelClusterAPI`, as its tests do.
+* To test a provider built from source, first run `bash tools/use-local-provider.sh` (do not commit
+  the changes it makes) and `export TF_VAR_use_unreleased_features=true`.
+
 ## Checks
 
 Fix terraform code by using the terraform fmt command.
