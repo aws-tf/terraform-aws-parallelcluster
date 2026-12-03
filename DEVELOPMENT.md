@@ -73,10 +73,11 @@ terraform test
 ### Testing with Terraform 1.5.7
 Terraform 1.5.7 is the oldest supported version, as the last open-source release, but its
 experimental `terraform test` ignores the `*.tftest.hcl` files and passes without running them.
-With Terraform 1.5.7, run instead `tools/test_legacy_1_5_7.sh`: it plans and applies an example
-with the variables set by its tests, then destroys it. The test passes if plan, apply and destroy succeed.
-The settings of each example are in `examples/<example>/tests/legacy_1_5_7.env`: keep them in step with
-the variables set by the `*.tftest.hcl` files of the example.
+With Terraform 1.5.7, run instead `tools/test_legacy_1_5_7.sh` on the module, a submodule or an example:
+it runs a plan for each `run` block of its tests, with the same variables, and for the examples also an
+apply, then destroys what was applied. The test passes if every plan, apply and destroy succeeds.
+The settings of each configuration are in `<configuration>/tests/legacy_1_5_7.env`: keep them in step
+with its `*.tftest.hcl` files.
 
 From the root of the repository run:
 
@@ -90,17 +91,18 @@ terraform version  # must print Terraform v1.5.7
 bash tools/test_legacy_1_5_7.sh examples/api
 ```
 
-To test all the examples:
+To test everything:
 
 ```bash
-for example in api clusters full infra; do
-  bash tools/test_legacy_1_5_7.sh "examples/${example}" || echo "FAILED: ${example}"
+for config in . modules/clusters modules/required_infra modules/pcluster_api examples/api examples/clusters examples/full examples/infra; do
+  bash tools/test_legacy_1_5_7.sh "${config}" || echo "FAILED: ${config}"
 done
 bash tools/cleanup-e2e-leftovers.sh "$E2E_NAME_SUFFIX"  # removes the leftovers of a failed destroy
 ```
 
 Notes:
-* The test deploys real resources in the AWS account, then destroys them.
+* The tests of the examples deploy real resources in the AWS account, then destroy them.
+  The other tests only plan, which requires access to the AWS account too.
 * `TF_VAR_name_suffix` makes the names of the created resources unique, so that they do not clash
   with other runs, and lets `tools/cleanup-e2e-leftovers.sh` find the leftovers.
 * The state is local and temporary: no backend bucket is needed.
