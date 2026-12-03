@@ -17,5 +17,7 @@ terraform.tfvars
 terraform.tfbackend
 errored.tfstate
 
-# Written and removed by tools/test_legacy_1_5_7.sh while it runs.
-/examples/*/legacy_test_backend_override.tf
+# Temporary files created by the Terraform 1.5.7 test wrapper tools/test_legacy_1_5_7.sh
+/legacy_test_*.tf
+/examples/*/legacy_test_*.tf
+/modules/*/legacy_test_*.tf
